@@ -1,0 +1,18 @@
+id = "nightglass"
+name = "Nightglass"
+version = "0.1.0"
+min_herdr_version = "0.7.0"
+description = "Frosted-glass desktop window for herdr on Windows, with pull-up panels for YouTube, a browser, Gmail, your phone, files and git changes"
+platforms = ["windows"]
+
+# Needs Node.js 20 or newer on PATH. The second step downloads the Electron runtime.
+[[build]]
+command = ["npm", "ci"]
+
+[[build]]
+command = ["npm", "exec", "--", "install-electron"]
+
+[[actions]]
+id = "open"
+title = "Open Nightglass"
+command = ["powershell", "-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", "open.ps1"]

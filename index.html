@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Nightglass</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="wall"></div><div id="tint"></div>
+<header id="bar">
+  <span class="brand"><i class="dot"></i>night<b>glass</b></span>
+  <span class="ctl ctl-left"><button id="split-toggle" title="Split: show two panels at once (Ctrl+Alt+0)">split<i class="kb">0</i></button><button id="redraw-btn" title="Redraw everything (Ctrl+Alt+R)">redraw<i class="kb">R</i></button></span>
+  <span class="clock" id="clock"></span>
+  <span class="ctl"><button class="pop-toggle" data-pop="yt-pane">youtube</button><button class="pop-toggle" data-pop="own-pane">local</button><button class="pop-toggle" data-pop="google-pane">browser</button><button class="pop-toggle" data-pop="gmail-pane">gmail</button><button class="pop-toggle" data-pop="files-pane">files</button><button class="pop-toggle" data-pop="changes-pane">changes</button><button class="pop-toggle" data-pop="tiktok-pane">tiktok</button><button class="pop-toggle" data-pop="phone-pane">phone</button><button data-a="min">&#x2013;</button><button data-a="max">&#x25A1;</button><button data-a="close" class="x">&#x2715;</button></span>
+</header>
+<main id="grid">
+  <section class="pane" id="term-pane">
+    <div class="ph"><span>terminal</span><em>herdr</em><i class="kb">1</i><span class="tip" id="tip" title="Click for another tip"></span></div>
+    <div id="term"></div>
+  </section>
+  <!-- Everything below is a pull-up panel: hidden until called from the title bar or Ctrl+Alt+2 and up, loaded on first use. -->
+  <section class="pane pop-pane" id="yt-pane" hidden inert>
+    <div class="ph"><span>youtube</span>
+      <button class="pane-btn" id="yt-back" title="Back (Alt+Left)">&#x2190;</button><button class="pane-btn" id="yt-fwd" title="Forward (Alt+Right)">&#x2192;</button>
+      <form id="yt-form"><input id="yt-url" placeholder="search or paste a link" spellcheck="false"></form>
+      <button class="pane-btn" id="yt-clean" title="Show or hide YouTube's own menus, comments and suggestions">&#x2261;</button>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <webview id="yt" data-home="https://www.youtube.com" partition="persist:yt" allowpopups></webview>
+  </section>
+  <!-- Your own server, named in config.json (see README); renderer.js removes this panel when none is set. -->
+  <section class="pane web-pane pop-pane" id="own-pane" hidden inert>
+    <div class="ph"><span>local</span>
+      <nav class="web-nav"><button data-a="back" title="Back">&#x2190;</button><button data-a="fwd" title="Forward">&#x2192;</button><button data-a="reload" title="Reload">&#x21BB;</button></nav>
+      <form class="web-form"><input class="web-url" placeholder="address" spellcheck="false"></form>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <webview id="own" partition="persist:yt" allowpopups></webview>
+  </section>
+  <section class="pane web-pane pop-pane" id="google-pane" hidden inert>
+    <div class="ph"><span>browser</span>
+      <nav class="web-nav"><button data-a="back" title="Back">&#x2190;</button><button data-a="fwd" title="Forward">&#x2192;</button><button data-a="reload" title="Reload">&#x21BB;</button></nav>
+      <form class="web-form"><input class="web-url" placeholder="address" spellcheck="false"></form>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <webview id="google" data-home="https://www.google.com" partition="persist:yt" allowpopups></webview>
+  </section>
+  <section class="pane web-pane pop-pane" id="gmail-pane" hidden inert>
+    <div class="ph"><span>gmail</span>
+      <nav class="web-nav"><button data-a="back" title="Back">&#x2190;</button><button data-a="fwd" title="Forward">&#x2192;</button><button data-a="reload" title="Reload">&#x21BB;</button></nav>
+      <form class="web-form"><input class="web-url" placeholder="address" spellcheck="false"></form>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <webview id="gmail" data-home="https://mail.google.com" partition="persist:yt" allowpopups></webview>
+  </section>
+  <!-- Read-only tool panels (tools.js): a folder browser with text preview, and git changes with diffs. -->
+  <section class="pane pop-pane tool-pane" id="files-pane" tabindex="-1" hidden inert>
+    <div class="ph"><span>files</span>
+      <div class="crumbs" id="files-path"></div>
+      <button class="pane-btn" id="files-reveal" title="Show in Windows Explorer">&#x29C9;</button>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <div class="tool-body">
+      <ul class="tool-list" id="files-list"></ul>
+      <div class="tool-view" id="files-view" hidden inert>
+        <div class="vh"><span id="files-name"></span><button class="pane-btn" id="files-view-close" title="Close preview">&#x2715;</button></div>
+        <pre id="files-text"></pre>
+      </div>
+    </div>
+  </section>
+  <section class="pane pop-pane tool-pane" id="changes-pane" tabindex="-1" hidden inert>
+    <div class="ph"><span>changes</span>
+      <div id="changes-info"></div>
+      <button class="pane-btn" id="changes-refresh" title="Refresh">&#x21BB;</button>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <div class="tool-body">
+      <ul class="tool-list" id="changes-list"></ul>
+      <div class="tool-view" id="changes-view" hidden inert>
+        <div class="vh"><span id="changes-name"></span><button class="pane-btn" id="changes-view-close" title="Close diff">&#x2715;</button></div>
+        <pre class="diff" id="changes-diff"></pre>
+      </div>
+    </div>
+  </section>
+  <section class="pane web-pane pop-pane" id="tiktok-pane" hidden inert>
+    <div class="ph"><span>tiktok</span>
+      <nav class="web-nav"><button data-a="back" title="Back">&#x2190;</button><button data-a="fwd" title="Forward">&#x2192;</button><button data-a="reload" title="Reload">&#x21BB;</button></nav>
+      <form class="web-form"><input class="web-url" placeholder="address" spellcheck="false"></form>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <webview id="tiktok" data-home="https://www.tiktok.com" partition="persist:yt" allowpopups></webview>
+  </section>
+  <!-- Windows Phone Link is a desktop app, not a page: its own window is docked over this panel's body (phone.ps1). -->
+  <section class="pane pop-pane tool-pane" id="phone-pane" tabindex="-1" hidden inert>
+    <div class="ph"><span>phone</span><em>phone link</em><span class="grow"></span>
+      <button class="pane-btn max-btn" title="Maximize / restore">&#x2922;</button>
+      <button class="pane-btn close-btn" title="Hide">&#x2715;</button>
+    </div>
+    <div class="dock-body" id="phone-body">Opening Phone Link here&hellip;<small>Nothing after a few seconds? Phone Link may not be installed (Microsoft Store).</small></div>
+  </section>
+</main>
+<script src="node_modules/@xterm/xterm/lib/xterm.js"></script>
+<script src="node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+<script src="renderer.js"></script>
+<script src="tools.js"></script>
+</body></html>
