@@ -123,3 +123,7 @@ Windows 10 cannot blur what is behind a window, so Nightglass fakes it: it paint
 ## Development
 
 `GLASS_SHOT=shots/x.png npm start` takes a screenshot after a few seconds and quits (add `GLASS_W=900 GLASS_H=560` for a size). Screenshot runs use a throwaway profile, so they never touch your sign-ins. `NIGHTGLASS_CONFIG` points at a different `config.json`.
+
+## License
+
+[MIT](LICENSE)

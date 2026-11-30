@@ -2,6 +2,7 @@
   "name": "herdr-glass",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Nightglass: frosted-glass desktop shell for herdr with YouTube and browser panels",
   "main": "main.js",
   "scripts": {
