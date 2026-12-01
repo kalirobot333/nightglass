@@ -23,6 +23,22 @@ document.querySelectorAll('.ctl button[data-a]').forEach(b => b.onclick = () => 
 const tick = () => $('#clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 tick(); setInterval(tick, 10000);
 
+// --- glass sliders: opacity is how dark the tint over the frosted wallpaper is (0 = clear, 100 = solid);
+// blur is how frosted the wallpaper is (0 = the desktop picture, sharp; 100 = full frost). Both are remembered.
+for (const [id, prop, key, DEFAULT] of [['#glass-dim', '--dim', 'glassDim', 42], ['#glass-blur', '--blur', 'glassBlur', 100]]) {
+  const el = $(id);
+  const set = (v, keep) => {
+    v = Math.max(0, Math.min(100, Number.isFinite(+v) ? +v : DEFAULT));
+    el.value = v; document.documentElement.style.setProperty(prop, v / 100);
+    if (keep) try { localStorage.setItem(key, v); } catch {}
+  };
+  const kept = (() => { try { return localStorage.getItem(key); } catch { return null; } })();
+  set(kept === null ? DEFAULT : kept);
+  el.oninput = () => set(el.value, true);
+  el.ondblclick = () => set(DEFAULT, true);
+  el.onchange = () => term.focus();   // let go of the slider: the keyboard goes back to the terminal
+}
+
 // --- herdr terminal
 // Your own messages in Claude Code arrive as rows with a solid near-black background (15,18,23) and a grey arrow.
 // The terminal can't draw a see-through colour sent that way, so those rows are re-pointed at palette slot 17,
